@@ -870,6 +870,7 @@
   'use strict';
   var D = window.EA_DATA;
   if (!D || !D.wordBank) return;
+  if (!D.trickyWords) D.trickyWords = [];
 
   /* ۰) یکسان‌سازی داستان‌های قدیمی که ساختار متفاوت داشتند */
   if (D.stories) {
@@ -930,6 +931,7 @@
     ai: /ai/, ou: /ou/, igh: /igh/, ph: /ph/, er: /er/, oi: /oi/, ar: /ar/,
     or: /or/, ng: /ng/, wa: /wa/, tion: /tion/
   };
+  if (!D.digraphs) D.digraphs = [];
   D.digraphs.forEach(function (d) {
     var re = digRe[d.id];
     if (!re) return;
