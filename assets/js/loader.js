@@ -1,46 +1,22 @@
 (function () {
   'use strict';
-  var CHUNK = 48000;
+
+  function showErr(msg) {
+    try {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff8ec;color:#7a1a00;font:16px/1.7 Tahoma,Arial;padding:24px;direction:rtl;overflow:auto';
+      d.innerHTML = '<b>خطا در بارگذاری اسکریپت‌ها</b><p style="margin:10px 0">' + msg + '</p>' +
+        '<p style="margin:10px 0">اگر فایل را مستقیم باز کرده‌اید (file://)، باید با یک سرور محلی اجرا کنید.</p>' +
+        '<pre style="background:#fff;border:1px solid #e6d6b8;padding:12px;border-radius:8px;direction:ltr;white-space:pre-wrap">cd /d F:\english\npython -m http.server 8090 --bind 127.0.0.1</pre>' +
+        '<p>سپس این آدرس را باز کنید: <code dir="ltr">http://127.0.0.1:8090/index.html</code></p>';
+      (document.body || document.documentElement).appendChild(d);
+    } catch (_) {}
+  }
 
   async function fetchText(url) {
-    // Discover size via a range request (HEAD may omit Content-Length on CDN).
-    var r = await fetch(url, { headers: { 'Range': 'bytes=0-' + (CHUNK - 1) } });
-    if (r.status === 200 || !r.ok) {
-      if (!r.ok) throw new Error('fetch ' + url + ' ' + r.status);
-      return r.text();
-    }
-    if (r.status !== 206) throw new Error('range ' + url + ' ' + r.status);
-
-    var cr = r.headers.get('content-range') || '';
-    var m = cr.match(/\/(\d+)\s*$/);
-    var total = m ? parseInt(m[1], 10) : 0;
-
-    var chunks = [];
-    chunks.push(await r.arrayBuffer());
-    var received = chunks[0].byteLength;
-
-    if (total > received) {
-      var start = received;
-      while (start < total) {
-        var end = Math.min(start + CHUNK - 1, total - 1);
-        var rr = await fetch(url, { headers: { 'Range': 'bytes=' + start + '-' + end } });
-        if (!rr.ok && rr.status !== 206) throw new Error('range ' + url + ' ' + rr.status);
-        var buf = await rr.arrayBuffer();
-        if (buf.byteLength === 0) break;
-        chunks.push(buf);
-        start += buf.byteLength;
-      }
-    }
-
-    var totalBytes = 0;
-    for (var i = 0; i < chunks.length; i++) totalBytes += chunks[i].byteLength;
-    var merged = new Uint8Array(totalBytes);
-    var off = 0;
-    for (var j = 0; j < chunks.length; j++) {
-      merged.set(new Uint8Array(chunks[j]), off);
-      off += chunks[j].byteLength;
-    }
-    return new TextDecoder('utf-8').decode(merged);
+    var r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('fetch ' + url + ' status ' + r.status);
+    return r.text();
   }
 
   function injectScript(code) {
@@ -48,31 +24,32 @@
     s.textContent = code;
     document.head.appendChild(s);
   }
-  function injectStyle(code) {
-    var s = document.createElement('style');
-    s.textContent = code;
-    document.head.appendChild(s);
-  }
 
-  window.loadChunked = async function (items) {
+  // items: url string, or array of url strings (parts to concat into one script)
+  window.loadChunkedScripts = async function (items, done) {
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       try {
-        var code = await fetchText(it.url);
-        if (it.type === 'css') injectStyle(code); else injectScript(code);
+        if (Array.isArray(it)) {
+          var parts = [];
+          for (var j = 0; j < it.length; j++) parts.push(await fetchText(it[j]));
+          injectScript(parts.join(''));
+        } else {
+          injectScript(await fetchText(it));
+        }
       } catch (e) {
-        console.error('loadChunked failed', it.url, e);
+        console.error('loadChunkedScripts failed', it, e);
+        var name = Array.isArray(it) ? it[0] : it;
+        var msg = String(e && e.message ? e.message : e);
+        if (location.protocol === 'file:') {
+          msg += ' (اجرای مستقیم فایل باعث این خطا می‌شود)';
+        }
+        showErr('فایل لود نشد: ' + name + '<br><small dir="ltr">' + msg + '</small>');
+        return;
       }
-    }
-  };
-
-  window.loadChunkedScripts = async function (urls, done) {
-    for (var i = 0; i < urls.length; i++) {
-      try {
-        var code = await fetchText(urls[i]);
-        injectScript(code);
-      } catch (e) { console.error('loadChunkedScripts failed', urls[i], e); }
     }
     if (typeof done === 'function') done();
   };
+
+  window.loadChunked = window.loadChunkedScripts;
 })();
