@@ -6,8 +6,10 @@
   <meta name="theme-color" content="#FFF8EC">
   <meta name="description" content="انگلیسی من — معلم خصوصی جذاب خواندن، نوشتن، املا و داستان برای کودکان">
   <title>انگلیسی من · معلم خصوصی کودک</title>
-  <link rel="stylesheet" href="assets/css/fonts.css?v=23">
-  <link rel="stylesheet" href="assets/css/app.css?v=23">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/app.part1.css">
+  <link rel="stylesheet" href="assets/css/app.part2.css">
+  <link rel="stylesheet" href="assets/css/app.part3.css">
 </head>
 <body data-page="progress">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -66,12 +68,9 @@
   </div>
 
   <!-- اسکریپت‌های مخصوص همین صفحه -->
-  <script src="assets/js/data-reading.js?v=23"></script>
-  <script src="assets/js/data-vocab.js?v=23"></script>
-  <script src="assets/js/data-stories.js?v=23"></script>
-  <script src="assets/js/data-writing.js?v=23"></script>
-  <script src="assets/js/core.js?v=23"></script>
-  <script src="assets/js/views-progress.js?v=23"></script>
-  <script src="assets/js/app.js?v=23"></script>
+  <script src="assets/js/loader.js"></script>
+  <script>
+    loadChunkedScripts(["assets/js/data-reading.js","assets/js/data-vocab.js","assets/js/data-stories.js","assets/js/data-writing.js","assets/js/core.js","assets/js/views-progress.js","assets/js/app.js"]);
+  </script>
 </body>
 </html>
