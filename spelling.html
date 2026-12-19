@@ -1731,6 +1731,20 @@ button.order-slot { font-family: var(--font-en); cursor: pointer; }
 
 
   </style>
+/* MOBILE-OVERRIDE */
+<style>
+@media (max-width: 480px) {
+  .story-vocab { grid-template-columns: 1fr !important; }
+  .story-pager { flex-direction: column; }
+  .story-pager .btn { width: 100%; }
+  .reader-tools, .reader-playbar { flex-direction: column; align-items: stretch; }
+  .series-mini-parts { margin-inline-start: 0; }
+  .story-head { flex-direction: column; align-items: flex-start; }
+  .story-head-emoji { width: 60px; height: 60px; font-size: 34px; }
+  .story-card { width: 100%; max-width: 100%; }
+}
+</style>
+
 </head>
 <body data-page="spelling">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>

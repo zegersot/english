@@ -1731,6 +1731,20 @@ button.order-slot { font-family: var(--font-en); cursor: pointer; }
 
 
   </style>
+/* MOBILE-OVERRIDE */
+<style>
+@media (max-width: 480px) {
+  .story-vocab { grid-template-columns: 1fr !important; }
+  .story-pager { flex-direction: column; }
+  .story-pager .btn { width: 100%; }
+  .reader-tools, .reader-playbar { flex-direction: column; align-items: stretch; }
+  .series-mini-parts { margin-inline-start: 0; }
+  .story-head { flex-direction: column; align-items: flex-start; }
+  .story-head-emoji { width: 60px; height: 60px; font-size: 34px; }
+  .story-card { width: 100%; max-width: 100%; }
+}
+</style>
+
 </head>
 <body data-page="reading">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -7385,5 +7399,25 @@ EA_DATA.stories.push(
 
 
   </script>
+<script>
+
+/* normalize legacy stories with object sentences */
+(function () {
+  try {
+    var D = window.EA_DATA;
+    if (!D || !D.stories) return;
+    D.stories.forEach(function (s) {
+      if (Array.isArray(s.sentences) && s.sentences.length && typeof s.sentences[0] === 'object') {
+        s.fa = s.sentences.map(function (x) { return (x && x.fa) || ''; });
+        s.sentences = s.sentences.map(function (x) { return (x && x.en) || ''; });
+      }
+      if (!s.minutes) s.minutes = s.mins || 2;
+      if (!Array.isArray(s.fa)) s.fa = [];
+      if (!s.vocab) s.vocab = [];
+    });
+  } catch (e) { console.error('normalize stories err', e); }
+})();
+
+</script>
 </body>
 </html>
