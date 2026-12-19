@@ -2390,3 +2390,19 @@ EA_DATA.stories.push(
     [['rumor', 'شایعه', '🗣️'], ['truth', 'حقیقت', '💬'], ['check', 'بررسی کردن', '🔍'], ['bread', 'نان', '🍞']]);
 })();
 
+/* normalize legacy stories with object sentences */
+(function () {
+  try {
+    var D = window.EA_DATA;
+    if (!D || !D.stories) return;
+    D.stories.forEach(function (s) {
+      if (Array.isArray(s.sentences) && s.sentences.length && typeof s.sentences[0] === 'object') {
+        s.fa = s.sentences.map(function (x) { return (x && x.fa) || ''; });
+        s.sentences = s.sentences.map(function (x) { return (x && x.en) || ''; });
+      }
+      if (!s.minutes) s.minutes = s.mins || 2;
+      if (!Array.isArray(s.fa)) s.fa = [];
+      if (!s.vocab) s.vocab = [];
+    });
+  } catch (e) { console.error('normalize stories err', e); }
+})();
